@@ -65,7 +65,10 @@ export class SongSort {
   progress() {
     if (this.isDone()) return 100;
     if (this._totalPlacements === 0) return 100;
-    return Math.min(100, Math.floor((this._stats.placements * 100) / this._totalPlacements));
+    return Math.min(
+      100,
+      Math.floor((this._stats.placements * 100) / this._totalPlacements),
+    );
   }
 
   // side: -1 = left wins, 0 = tie, 1 = right wins.

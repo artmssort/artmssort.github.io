@@ -23,13 +23,3 @@ Steps:
 4. **Upload your changes to GitHub**
 
 Prefer editing the JSON by hand? See [js/README.md](./js/README.md) for the schema. To run the sorter locally first, see [CONTRIBUTING.md](.github/CONTRIBUTING.md).
-
-# Changing the accent color
-
-The whole accent palette derives from a single `--accent` hex via CSS `color-mix()`. To re-theme:
-
-```sh
-node scripts/set-accent.mjs "#c8102e"
-```
-
-This updates `--accent` in `css/style.css` and the `theme-color` meta tag in `index.html`. Safe to run repeatedly while iterating.

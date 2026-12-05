@@ -5,13 +5,17 @@
   "type": "module",
   "description": "ARTMS song sorter, sort songs head-to-head until a final ranking emerges.",
   "scripts": {
-    "build": "npm run format && npm run format:check && npm run test",
+    "build": "npm run format && npm run format:check",
     "start": "http-server -p 8000 -o",
     "stop": "kill-port 8000",
-    "set-accent": "node scripts/set-accent.mjs"
+    "set-accent": "node scripts/set-accent.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "http-server": "^14.1.1",
-    "kill-port": "^2.0.1"
+    "kill-port": "^2.0.1",
+    "prettier": "^3.10.2",
+    "prettier-plugin-multiline-arrays": "^4.1.11"
   }
 }

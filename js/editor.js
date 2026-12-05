@@ -40,7 +40,9 @@ function slugify(text) {
 function ensureUniqueId(baseId, excludeAlbum) {
   let candidate = baseId;
   let n = 2;
-  const used = new Set(state.albums.filter((a) => a !== excludeAlbum).map((a) => a.id));
+  const used = new Set(
+    state.albums.filter((a) => a !== excludeAlbum).map((a) => a.id),
+  );
   while (used.has(candidate)) {
     candidate = `${baseId}-${n++}`;
   }
@@ -86,10 +88,16 @@ async function loadCatalog() {
     state.albums.forEach((a) => state.idLocked.set(a, true));
     state.selectedIndex = state.albums.length ? 0 : -1;
     renderAll();
-    setStatus(`Loaded ${state.albums.length} album${state.albums.length === 1 ? "" : "s"}.`, "ok");
+    setStatus(
+      `Loaded ${state.albums.length} album${state.albums.length === 1 ? "" : "s"}.`,
+      "ok",
+    );
   } catch (err) {
     console.error(err);
-    setStatus(`Could not load existing catalog (${err.message}). Start fresh by clicking + Add album.`, "error");
+    setStatus(
+      `Could not load existing catalog (${err.message}). Start fresh by clicking + Add album.`,
+      "error",
+    );
     renderAll();
   }
 }
@@ -144,31 +152,34 @@ els.addSongBtn.addEventListener("click", () => {
   if (!album) return;
   album.songs.push({ title: "", translation: "" });
   renderSongs();
-  els.songRows.lastElementChild?.querySelector(".editor-song-row__title")?.focus();
+  els.songRows.lastElementChild
+    ?.querySelector('[data-song-field="title"]')
+    ?.focus();
 });
 
 els.songRows.addEventListener("input", (event) => {
   const album = currentAlbum();
   if (!album) return;
-  const row = event.target.closest(".editor-song-row");
+  const row = event.target.closest("[data-song-row]");
   if (!row) return;
   const idx = Number(row.dataset.index);
-  if (event.target.classList.contains("editor-song-row__title")) {
+  if (event.target.dataset.songField === "title") {
     album.songs[idx].title = event.target.value;
-  } else if (event.target.classList.contains("editor-song-row__translation")) {
+  } else if (event.target.dataset.songField === "translation") {
     album.songs[idx].translation = event.target.value;
   }
   updateDownloadEnabled();
 });
 
 els.songRows.addEventListener("click", (event) => {
-  if (!event.target.classList.contains("editor-song-row__remove")) return;
+  if (!event.target.hasAttribute("data-song-remove")) return;
   const album = currentAlbum();
   if (!album) return;
-  const row = event.target.closest(".editor-song-row");
+  const row = event.target.closest("[data-song-row]");
   const idx = Number(row.dataset.index);
   album.songs.splice(idx, 1);
-  if (album.songs.length === 0) album.songs.push({ title: "", translation: "" });
+  if (album.songs.length === 0)
+    album.songs.push({ title: "", translation: "" });
   renderSongs();
   updateDownloadEnabled();
 });
@@ -194,7 +205,9 @@ function renderAll() {
 
 function renderAlbumList() {
   els.albumList.innerHTML = "";
-  state.albums.forEach((_, i) => els.albumList.appendChild(buildAlbumListRow(i)));
+  state.albums.forEach((_, i) =>
+    els.albumList.appendChild(buildAlbumListRow(i)),
+  );
   els.emptyHint.hidden = state.albums.length > 0;
 }
 
@@ -207,21 +220,22 @@ function renderAlbumListRow(index) {
 function buildAlbumListRow(index) {
   const album = state.albums[index];
   const li = document.createElement("li");
-  li.className = "editor-album-list__item";
+  li.className = "list-group-item bg-dark border-secondary px-0";
   li.dataset.index = String(index);
-  if (index === state.selectedIndex) li.classList.add("is-selected");
+  if (index === state.selectedIndex)
+    li.classList.add("list-group-item-primary");
   const title = album.title || "(untitled album)";
   const meta = `${album.year || ","} · ${album.songs.length} song${album.songs.length === 1 ? "" : "s"}`;
   const tag = album.isSingle ? "Single" : album.isCover ? "Cover" : "";
   li.innerHTML = `
-    <button type="button" class="editor-album-list__button">
-      <span class="editor-album-list__title"></span>
-      <span class="editor-album-list__meta"></span>
-      ${tag ? `<span class="editor-album-list__tag">${tag}</span>` : ""}
+      <button type="button" class="btn btn-outline-secondary text-start w-100">
+        <span data-album-title></span>
+        <span data-album-meta></span>
+        ${tag ? `<span data-album-tag>${tag}</span>` : ""}
     </button>
   `;
-  li.querySelector(".editor-album-list__title").textContent = title;
-  li.querySelector(".editor-album-list__meta").textContent = meta;
+  li.querySelector("[data-album-title]").textContent = title;
+  li.querySelector("[data-album-meta]").textContent = meta;
   return li;
 }
 
@@ -237,7 +251,9 @@ function renderEditor() {
   f.year.value = album.year;
   f.isSingle.checked = album.isSingle;
   f.isCover.checked = album.isCover;
-  f.coverFilename.value = album.cover ? album.cover.replace(/^img\/albums\//, "") : "";
+  f.coverFilename.value = album.cover
+    ? album.cover.replace(/^img\/albums\//, "")
+    : "";
   renderSongs();
 }
 
@@ -247,10 +263,11 @@ function renderSongs() {
   if (!album) return;
   album.songs.forEach((song, i) => {
     const frag = els.songRowTemplate.content.cloneNode(true);
-    const row = frag.querySelector(".editor-song-row");
+    const row = frag.querySelector("[data-song-row]");
     row.dataset.index = String(i);
-    row.querySelector(".editor-song-row__title").value = song.title;
-    row.querySelector(".editor-song-row__translation").value = song.translation;
+    row.querySelector('[data-song-field="title"]').value = song.title;
+    row.querySelector('[data-song-field="translation"]').value =
+      song.translation;
     els.songRows.appendChild(frag);
   });
 }
@@ -277,7 +294,10 @@ els.downloadBtn.addEventListener("click", () => {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  setStatus("Downloaded songlist.json, upload it to your repo's js/ folder.", "ok");
+  setStatus(
+    "Downloaded songlist.json, upload it to your repo's js/ folder.",
+    "ok",
+  );
 });
 
 function validateCatalog() {
@@ -286,11 +306,13 @@ function validateCatalog() {
   state.albums.forEach((album, i) => {
     const label = album.title || `album #${i + 1}`;
     if (!album.id) issues.push(`${label} is missing an ID.`);
-    else if (ids.has(album.id)) issues.push(`Two albums share the ID "${album.id}". IDs must be unique.`);
+    else if (ids.has(album.id))
+      issues.push(`Two albums share the ID "${album.id}". IDs must be unique.`);
     ids.add(album.id);
     if (!album.title) issues.push(`Album #${i + 1} is missing a title.`);
     if (!album.year) issues.push(`${label} is missing a year.`);
-    if (!album.cover) issues.push(`${label} is missing a cover image filename.`);
+    if (!album.cover)
+      issues.push(`${label} is missing a cover image filename.`);
     const validSongs = album.songs.filter((s) => s.title.trim());
     if (validSongs.length === 0) issues.push(`${label} has no songs.`);
   });
@@ -301,14 +323,20 @@ function serializeCatalog() {
   // Build each object with explicit key order so the JSON diff stays meaningful.
   // JSON.stringify preserves insertion order on objects.
   const out = state.albums.map((album) => {
-    const o = { id: album.id, title: album.title, year: album.year, cover: album.cover };
+    const o = {
+      id: album.id,
+      title: album.title,
+      year: album.year,
+      cover: album.cover,
+    };
     if (album.isSingle) o.isSingle = true;
     if (album.isCover) o.isCover = true;
     o.songs = album.songs
       .filter((s) => s.title.trim())
       .map((s) => {
         const so = { title: s.title };
-        if (s.translation && s.translation.trim()) so.translation = s.translation;
+        if (s.translation && s.translation.trim())
+          so.translation = s.translation;
         return so;
       });
     return o;
